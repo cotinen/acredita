@@ -10,23 +10,17 @@
 <style>
   /*
    * PORTAL DE ACREDITA SUR
-   * Esta página solo "muestra" el panel de Google Apps Script.
-   * Los datos siguen guardándose en tu Google Sheet y tu Google Drive.
-   * Si algún día cambias la URL del panel, cámbiala aquí abajo en PANEL_URL.
+   * Esta página solo "muestra" el panel de Google Apps Script, que ya trae
+   * su propia barra con el nombre. Los datos siguen en Google Sheets y Drive.
+   * Si algún día cambias la URL del panel, cámbiala abajo en PANEL_URL.
    */
-  :root{--mar:#0b4f6c;--mar2:#08394f;--salmon:#ef7d5e;--fondo:#f4f8fa}
+  :root{--mar:#0b4f6c;--fondo:#f4f8fa}
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--fondo);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-  body{display:flex;flex-direction:column}
-  .barra{display:flex;align-items:center;gap:12px;padding:8px 16px;background:linear-gradient(135deg,var(--mar2),var(--mar));color:#fff;flex-wrap:wrap}
-  .barra b{font-size:17px;letter-spacing:.3px}
-  .barra b span{color:var(--salmon)}
-  .barra small{opacity:.8;font-size:12.5px}
-  .barra a{margin-left:auto;color:#fff;text-decoration:none;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.45);padding:6px 12px;border-radius:16px}
-  .barra a:hover{background:rgba(255,255,255,.12)}
-  .marco{position:relative;flex:1}
-  iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--fondo)}
-  .ayuda{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:420px;width:calc(100% - 32px);background:#fff;border:1px solid #d7e2e8;border-radius:14px;padding:22px;text-align:center;color:#1b2a33;box-shadow:0 12px 40px rgba(8,40,55,.12);z-index:2;display:none}
+  html,body{margin:0;height:100%;background:var(--fondo);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--fondo)}
+  .completo{position:fixed;right:16px;bottom:16px;z-index:3;background:var(--mar);color:#fff;text-decoration:none;font-size:13px;font-weight:600;padding:9px 14px;border-radius:20px;box-shadow:0 6px 20px rgba(8,40,55,.25);opacity:.92}
+  .completo:hover{opacity:1}
+  .ayuda{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:420px;width:calc(100% - 32px);background:#fff;border:1px solid #d7e2e8;border-radius:14px;padding:22px;text-align:center;color:#1b2a33;box-shadow:0 12px 40px rgba(8,40,55,.12);z-index:4;display:none}
   .ayuda.ver{display:block}
   .ayuda h2{margin:0 0 8px;color:var(--mar);font-size:18px}
   .ayuda p{margin:0 0 14px;font-size:14px;line-height:1.5;color:#46565f}
@@ -35,19 +29,13 @@
 </style>
 </head>
 <body>
-  <div class="barra">
-    <b>Acredita <span>Sur</span></b>
-    <small>Control de documentos de contratistas · salmonicultura</small>
-    <a id="lnkCompleto" href="#" target="_blank" rel="noopener">↗ Abrir en pantalla completa</a>
-  </div>
-  <div class="marco">
-    <iframe id="panel" title="Panel Acredita Sur" allow="clipboard-write; fullscreen"></iframe>
-    <div class="ayuda" id="ayuda">
-      <h2>¿No ves el panel?</h2>
-      <p>Tu navegador puede bloquear el inicio de sesión de Google dentro de otra página, sobre todo si tienes varias cuentas de Google abiertas.</p>
-      <a id="lnkAyuda" href="#" target="_blank" rel="noopener">Abrir el panel en pantalla completa</a>
-      <button type="button" onclick="document.getElementById('ayuda').classList.remove('ver')">Ya lo veo, cerrar este aviso</button>
-    </div>
+  <iframe id="panel" title="Panel Acredita Sur" allow="clipboard-write; fullscreen"></iframe>
+  <a class="completo" id="lnkCompleto" href="#" target="_blank" rel="noopener" title="Abrir el panel en pantalla completa">↗ Pantalla completa</a>
+  <div class="ayuda" id="ayuda">
+    <h2>¿No ves el panel?</h2>
+    <p>Tu navegador puede bloquear el inicio de sesión de Google dentro de otra página, sobre todo si tienes varias cuentas de Google abiertas.</p>
+    <a id="lnkAyuda" href="#" target="_blank" rel="noopener">Abrir el panel en pantalla completa</a>
+    <button type="button" onclick="document.getElementById('ayuda').classList.remove('ver')">Ya lo veo, cerrar este aviso</button>
   </div>
 <script>
   // URL del panel publicado en Google Apps Script (Implementar → Aplicación web)

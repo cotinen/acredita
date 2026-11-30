@@ -93,6 +93,9 @@
   #toast.ver{opacity:1;transform:translateX(-50%) translateY(0)}
   #toast.error{background:var(--mal)}
   a{color:var(--mar)}
+  .alerta-wa{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--warnf);border:1px solid #f0cf8a;color:#5c3a00;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:13.5px}
+  .alerta-wa b{color:#5c3a00}
+  .alerta-wa .btn{margin-left:auto}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{background:var(--espuma);color:var(--mar);padding:3px 9px;border-radius:12px;font-size:12px}
 </style>
@@ -120,6 +123,7 @@
 <main>
   <!-- PANEL -->
   <section id="v-panel" class="activo">
+    <div id="avisoWa"></div>
     <div class="kpis" id="kpis"></div>
     <div class="tarjeta">
       <div class="fila"><div><h2>Próximos vencimientos</h2><p class="sub" style="margin:0">Documentos por vencer y vencidos, del más urgente al menos urgente.</p></div>
@@ -218,6 +222,7 @@
       <div class="tarjeta">
         <h2>Avisos de vencimiento</h2>
         <p class="sub">Cuándo y a quién se avisa por WhatsApp.</p>
+        <div id="avisoWaCfg"></div>
         <div id="formConfig"></div>
         <div class="fila" style="margin-top:8px">
           <button class="btn" onclick="guardarConfig()">💾 Guardar configuración</button>
@@ -356,7 +361,16 @@ function irA(v) {
 }
 
 // ---------- Panel ----------
+function renderAvisoWhatsApp() {
+  const w = D.whatsapp || { ok: true };
+  const html = w.ok ? '' : '<div class="alerta-wa"><span>⚠️ <b>Los avisos por WhatsApp aún no se están enviando:</b> ' + esc(w.motivo) +
+    '. Quedan pendientes y saldrán apenas lo configures.</span><button class="btn mini" onclick="irA(\'config\')">Configurar WhatsApp</button></div>';
+  $('avisoWa').innerHTML = html;
+  $('avisoWaCfg').innerHTML = html.replace(/<button[^>]*>[^<]*<\/button>/, '');
+}
+
 function renderPanel() {
+  renderAvisoWhatsApp();
   const docs = D.documentos;
   const por = docs.filter(d => d.estado === 'POR VENCER').length;
   const ven = docs.filter(d => d.estado === 'VENCIDO').length;

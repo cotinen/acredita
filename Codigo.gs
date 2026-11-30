@@ -281,7 +281,7 @@ function datosIniciales() {
   });
 
   return {
-    version: VERSION_SISTEMA, hoy: hoyTexto_(), config: publica,
+    version: VERSION_SISTEMA, hoy: hoyTexto_(), config: publica, whatsapp: estadoWhatsApp_(cfg),
     empresas, trabajadores, tipos, mandantes, documentos, alertas, envios,
     urlPlanilla: ss_().getUrl(), urlCarpeta: carpetaRaiz_().getUrl()
   };
@@ -500,6 +500,16 @@ function revisarVencimientos() {
     if (colDias) sh.getRange(2, col.diasRestantes, n, 1).setValues(colDias);
     if (colEstado) sh.getRange(2, col.estado, n, 1).setValues(colEstado);
 
+    // Si el servicio de WhatsApp aún no está configurado, los avisos quedan
+    // pendientes (no se anotan como error) y salen apenas se configure.
+    limpiarErroresConfiguracion_();
+    const estadoWa = estadoWhatsApp_(cfg);
+    if (!estadoWa.ok) {
+      const pendientes = Object.keys(grupos).reduce((n, t) => n + grupos[t].items.length, 0);
+      return 'Revisión lista: ' + revisados + ' documentos revisados. ' + pendientes +
+        ' avisos quedan pendientes porque WhatsApp no está configurado (' + estadoWa.motivo + ').';
+    }
+
     // Envío agrupado: un mensaje por persona con todos sus documentos
     const registros = [];
     let ok = 0, errores = 0;
@@ -610,11 +620,37 @@ function enviarWhatsApp_(tel, nombre, apikey, textoLibre, parametrosMeta, cfg) {
   }
 }
 
+/** Indica si el servicio de WhatsApp elegido tiene sus datos completos. */
+function estadoWhatsApp_(cfg) {
+  const p = String(cfg.PROVEEDOR_WHATSAPP || 'NINGUNO').toUpperCase();
+  if (p === 'NINGUNO') return { ok: true, proveedor: p, motivo: 'avisos por WhatsApp desactivados' };
+  if (p === 'TEXTMEBOT' && !cfg.TEXTMEBOT_APIKEY) return { ok: false, proveedor: p, motivo: 'falta la ApiKey de TextMeBot' };
+  if (p === 'META' && (!cfg.META_TOKEN || !cfg.META_PHONE_NUMBER_ID)) return { ok: false, proveedor: p, motivo: 'faltan el token o el Phone number ID de Meta' };
+  if (p === 'CALLMEBOT' && !cfg.ADMIN_CALLMEBOT_APIKEY) return { ok: false, proveedor: p, motivo: 'falta tu ApiKey de CallMeBot' };
+  if (['TEXTMEBOT', 'META', 'CALLMEBOT'].indexOf(p) < 0) return { ok: false, proveedor: p, motivo: 'el servicio "' + p + '" no existe' };
+  if (!cfg.ADMIN_WHATSAPP) return { ok: true, proveedor: p, motivo: 'falta tu número de WhatsApp (solo avisará a encargados y trabajadores)' };
+  return { ok: true, proveedor: p, motivo: '' };
+}
+
+/** Borra de la hoja Alertas los errores que solo eran falta de configuración. */
+function limpiarErroresConfiguracion_() {
+  const sh = hoja_('Alertas');
+  const col = indicesColumnas_('Alertas').resultado;
+  const n = sh.getLastRow() - 1;
+  if (!col || n < 1) return;
+  const v = sh.getRange(2, col, n, 1).getValues();
+  for (let i = v.length - 1; i >= 0; i--) {
+    if (/^ERROR (Falta la ApiKey de TextMeBot|Faltan META_TOKEN)/.test(String(v[i][0]))) sh.deleteRow(i + 2);
+  }
+}
+
 /** Prueba de envío desde el panel o el menú. */
 function probarWhatsApp(p) {
   const cfg = leerConfig_();
   const tel = normalizarTelefono_((p && p.telefono) || cfg.ADMIN_WHATSAPP, cfg.CODIGO_PAIS);
   if (!tel) return '⚠️ Primero escribe el WhatsApp del administrador en Configuración.';
+  const estado = estadoWhatsApp_(cfg);
+  if (!estado.ok) return '⚠️ WhatsApp no está configurado: ' + estado.motivo + '.';
   const apikey = (p && p.apikey) || cfg.ADMIN_CALLMEBOT_APIKEY;
   const r = enviarWhatsApp_(tel, cfg.ADMIN_NOMBRE || 'Administrador', apikey,
     '✅ Prueba de ' + (cfg.NOMBRE_SISTEMA || 'Acredita Sur') + ': los avisos por WhatsApp están funcionando.',

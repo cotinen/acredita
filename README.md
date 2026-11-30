@@ -83,7 +83,7 @@ Luego presiona **Guardar** y **Enviar WhatsApp de prueba**.
 
 El sitio de Hostinger está conectado a este repositorio (rama `main`) y se actualiza solo con cada cambio.
 
-- `portal.html` es la página de inicio del sitio: muestra el panel de Google Apps Script dentro de tu dominio y tiene un botón **Abrir en pantalla completa**.
+- `portal.html` es la página de inicio del sitio: muestra el panel de Google Apps Script a pantalla completa dentro de tu dominio, con un botón flotante **↗ Pantalla completa**.
 - `.htaccess` define `portal.html` como inicio y bloquea la descarga de `Codigo.gs`, `Index.html`, `appsscript.json` y el README.
 - `Index.html` **no funciona abierto directamente en Hostinger** (da el error *google is not defined*): solo funciona dentro de Apps Script.
 - Si publicas el panel con otra URL, cámbiala en `portal.html`, en la línea `PANEL_URL`.
