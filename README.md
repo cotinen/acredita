@@ -1,13 +1,13 @@
-# 🐟 Acredita Sur
+# 🐟 Acredita Montt
 
 **Control de documentos para empresas contratistas de la salmonicultura.**
 
-Las contratistas deben mantener al día los documentos de cada trabajador (exámenes, cursos, licencias, contratos, certificados) para poder entrar a faena. Acredita Sur los guarda ordenados, avisa por WhatsApp antes de que venzan y arma la carpeta lista para enviar a la empresa mandante.
+Las contratistas deben mantener al día los documentos de cada trabajador (exámenes, cursos, licencias, contratos, certificados) para poder entrar a faena. Acredita Montt los guarda ordenados, avisa por WhatsApp antes de que venzan y arma la carpeta lista para enviar a la empresa mandante.
 
 | Qué | Dónde |
 | --- | --- |
 | Base de datos | **Google Sheets** (la planilla donde instalas el sistema) |
-| Archivos de los documentos | **Google Drive** (carpeta `Acredita Sur - Documentos`) |
+| Archivos de los documentos | **Google Drive** (carpeta `Acredita Montt - Documentos`) |
 | Avisos de vencimiento | **WhatsApp** (TextMeBot, Meta Cloud API o CallMeBot) + correo de respaldo |
 | Panel | Aplicación web de Google Apps Script (funciona en computador y celular) |
 
@@ -43,7 +43,7 @@ Las contratistas deben mantener al día los documentos de cada trabajador (exám
 
 ### 1. Crear la planilla y pegar el código
 
-1. Crea una hoja en blanco en [Google Sheets](https://sheets.google.com) llamada **Acredita Sur**.
+1. Crea una hoja en blanco en [Google Sheets](https://sheets.google.com) llamada **Acredita Montt**.
 2. Menú **Extensiones → Apps Script**.
 3. En el archivo `Código.gs` borra todo y pega el contenido de **`Codigo.gs`**.
 4. Junto a **Archivos** presiona **+ → HTML**, ponle de nombre **`Index`** (sin `.html`) y pega el contenido de **`Index.html`**.
@@ -51,9 +51,9 @@ Las contratistas deben mantener al día los documentos de cada trabajador (exám
 
 ### 2. Instalar
 
-1. Vuelve a la planilla y recárgala (F5). Aparece el menú **🐟 Acredita Sur**.
-2. **🐟 Acredita Sur → 1) Instalar / reparar sistema**.
-3. Acepta los permisos (si aparece "Google no verificó esta app": **Configuración avanzada → Ir a Acredita Sur → Permitir**).
+1. Vuelve a la planilla y recárgala (F5). Aparece el menú **🐟 Acredita Montt**.
+2. **🐟 Acredita Montt → 1) Instalar / reparar sistema**.
+3. Acepta los permisos (si aparece "Google no verificó esta app": **Configuración avanzada → Ir a Acredita Montt → Permitir**).
 
 Se crean automáticamente las hojas `Trabajadores`, `Documentos`, `Empresas`, `TiposDocumento`, `Mandantes`, `Alertas`, `Envios` y `Config`, la carpeta en Drive y el aviso diario.
 

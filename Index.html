@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<title>Acredita Sur</title>
+<title>Acredita Montt</title>
 <style>
   :root{
     --mar:#0b4f6c; --mar2:#08394f; --espuma:#e8f1f5; --salmon:#ef7d5e; --salmon2:#d9623f;
@@ -103,7 +103,7 @@
 <body>
 <header>
   <div class="marca">
-    <h1>Acredita <span>Sur</span></h1>
+    <h1>Acredita <span>Montt</span></h1>
     <small id="subtitulo">Control de documentos de contratistas · salmonicultura</small>
     <div class="der">
       <a id="lnkPlanilla" href="#" target="_blank">📊 Planilla</a>
@@ -333,7 +333,7 @@ function setDatos(d) {
   M = { emp: {}, trab: {}, tipo: {}, man: {} };
   D.empresas.forEach(x => M.emp[x.id] = x); D.trabajadores.forEach(x => M.trab[x.id] = x);
   D.tipos.forEach(x => M.tipo[x.id] = x); D.mandantes.forEach(x => M.man[x.id] = x);
-  document.title = (D.config.NOMBRE_SISTEMA || 'Acredita Sur') + ' — Control de documentos';
+  document.title = (D.config.NOMBRE_SISTEMA || 'Acredita Montt') + ' — Control de documentos';
   $('lnkPlanilla').href = D.urlPlanilla; $('lnkCarpeta').href = D.urlCarpeta;
   llenarFiltros(); renderTodo();
 }

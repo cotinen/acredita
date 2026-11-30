@@ -3,7 +3,7 @@
  *  ACREDITA SUR — Control de documentos para contratistas de la salmonicultura
  * ============================================================================
  *  Base de datos ........ Google Sheets (esta planilla)
- *  Archivos ............. Google Drive (carpeta "Acredita Sur - Documentos")
+ *  Archivos ............. Google Drive (carpeta "Acredita Montt - Documentos")
  *  Avisos ............... WhatsApp (TextMeBot, CallMeBot o API oficial de Meta)
  *  Versión .............. 1.0 — noviembre 2026
  *
@@ -55,7 +55,7 @@ const ESQUEMAS = {
 };
 
 const CONFIG_DEFECTO = [
-  ['NOMBRE_SISTEMA', 'Acredita Sur', 'Nombre que aparece en el panel y en los mensajes.'],
+  ['NOMBRE_SISTEMA', 'Acredita Montt', 'Nombre que aparece en el panel y en los mensajes.'],
   ['DIAS_AVISO', '30,7', 'Días antes del vencimiento en que se avisa. Separa con comas. Ej: 30,7 o 45,15,3'],
   ['AVISAR_VENCIDOS', 'SI', 'SI = también avisa una vez cuando el documento ya venció.'],
   ['HORA_AVISO', '8', 'Hora del día (0 a 23) en que se revisan los vencimientos y salen los avisos.'],
@@ -105,7 +105,7 @@ const TIPOS_INICIALES = [
 //  MENÚ DE LA PLANILLA
 // ===========================================================================
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('🐟 Acredita Sur')
+  SpreadsheetApp.getUi().createMenu('🐟 Acredita Montt')
     .addItem('1) Instalar / reparar sistema', 'instalarSistema')
     .addSeparator()
     .addItem('Abrir panel web', 'mostrarEnlacePanel')
@@ -187,11 +187,12 @@ function instalarSistema() {
   ss.setActiveSheet(ss.getSheetByName('Trabajadores'));
 
   // Carpeta en Drive y aviso diario
+  migrarNombre_();
   const raiz = carpetaRaiz_();
   ['Trabajadores', 'Empresas', 'Envíos a mandantes'].forEach(n => subcarpeta_(raiz, n));
   const hora = activarAvisoDiario_();
 
-  ui.alert('✅ Acredita Sur quedó instalado',
+  ui.alert('✅ Acredita Montt quedó instalado',
     'Se crearon las hojas, la carpeta "' + raiz.getName() + '" en tu Google Drive y el aviso diario a las ' +
     hora + ':00 hrs.\n\nSiguiente paso: publica el panel web (Implementar → Nueva implementación → Aplicación web). ' +
     'El manual explica cómo hacerlo.', ui.ButtonSet.OK);
@@ -207,7 +208,7 @@ function mostrarEnlacePanel() {
   }
   const html = HtmlService.createHtmlOutput(
     '<div style="font-family:Arial;padding:8px"><p>Abre el panel aquí:</p>' +
-    '<p><a href="' + url + '" target="_blank" style="font-size:16px">👉 Abrir panel Acredita Sur</a></p>' +
+    '<p><a href="' + url + '" target="_blank" style="font-size:16px">👉 Abrir panel Acredita Montt</a></p>' +
     '<p style="color:#666;font-size:12px">Guárdalo en favoritos del navegador o del celular.</p></div>')
     .setWidth(380).setHeight(160);
   ui.showModalDialog(html, 'Panel web');
@@ -240,7 +241,7 @@ function menuActivarAviso() {
 // ===========================================================================
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('Acredita Sur — Control de documentos')
+    .setTitle('Acredita Montt — Control de documentos')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     // Permite mostrar el panel dentro de tu sitio en Hostinger (portal.html)
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
@@ -249,6 +250,7 @@ function doGet() {
 /** Entrega todos los datos que necesita el panel. */
 function datosIniciales() {
   asegurarIds_();
+  migrarNombre_();
   const cfg = leerConfig_();
   const empresas = leer_('Empresas').map(limpiarRegistro_);
   const trabajadores = leer_('Trabajadores').map(limpiarRegistro_);
@@ -557,7 +559,7 @@ function mensajeAviso_(nombre, items, cfg) {
         : 'Vence el ' + fechaCL_(it.fv) + ' (en ' + it.dias + (it.dias === 1 ? ' día)' : ' días)');
     return icono + ' *' + it.tipo + '*\n     ' + it.titular + (it.empresa ? ' · ' + it.empresa : '') + '\n     ' + cuando;
   });
-  return '🔔 *' + (cfg.NOMBRE_SISTEMA || 'Acredita Sur') + '* — Aviso de vencimientos\n\n' +
+  return '🔔 *' + (cfg.NOMBRE_SISTEMA || 'Acredita Montt') + '* — Aviso de vencimientos\n\n' +
     'Hola ' + nombre + ', estos documentos necesitan renovación:\n\n' + lineas.join('\n\n') +
     '\n\nRenueva a tiempo para no perder el acceso a faena.';
 }
@@ -653,8 +655,8 @@ function probarWhatsApp(p) {
   if (!estado.ok) return '⚠️ WhatsApp no está configurado: ' + estado.motivo + '.';
   const apikey = (p && p.apikey) || cfg.ADMIN_CALLMEBOT_APIKEY;
   const r = enviarWhatsApp_(tel, cfg.ADMIN_NOMBRE || 'Administrador', apikey,
-    '✅ Prueba de ' + (cfg.NOMBRE_SISTEMA || 'Acredita Sur') + ': los avisos por WhatsApp están funcionando.',
-    [cfg.ADMIN_NOMBRE || 'Administrador', 'Mensaje de prueba: los avisos de Acredita Sur están funcionando'], cfg);
+    '✅ Prueba de ' + (cfg.NOMBRE_SISTEMA || 'Acredita Montt') + ': los avisos por WhatsApp están funcionando.',
+    [cfg.ADMIN_NOMBRE || 'Administrador', 'Mensaje de prueba: los avisos de Acredita Montt están funcionando'], cfg);
   return r.ok ? '✅ Mensaje de prueba enviado a +' + tel + ' por ' + r.canal + '. Revisa tu WhatsApp.'
     : '❌ No se pudo enviar (' + r.canal + '): ' + r.detalle;
 }
@@ -748,7 +750,7 @@ function generarCarpetaMandante(p) {
   const htmlFilas = filas.map(f => '<tr><td>' + esc_(f[0]) + '</td><td>' + esc_(f[1]) + '</td><td>' + esc_(f[2]) +
     '</td><td style="color:' + (colores[f[3]] || '#333') + ';font-weight:bold">' + esc_(f[3]) + '</td></tr>').join('');
   const html = '<html><body style="font-family:Arial;font-size:11px">' +
-    '<h2 style="color:#0b4f6c;margin:0">' + esc_(cfg.NOMBRE_SISTEMA || 'Acredita Sur') + ' — Carpeta de acreditación</h2>' +
+    '<h2 style="color:#0b4f6c;margin:0">' + esc_(cfg.NOMBRE_SISTEMA || 'Acredita Montt') + ' — Carpeta de acreditación</h2>' +
     '<p>Mandante: <b>' + esc_(mandante ? mandante.nombre : 'Sin mandante') + '</b><br>Empresa contratista: <b>' +
     esc_(empresa ? empresa.nombre : '—') + '</b><br>Fecha: ' + esc_(sello) + '<br>Trabajadores: ' + elegidos.length +
     ' · Documentos incluidos: ' + incluidos + ' · Pendientes: ' + faltantes.length + '</p>' +
@@ -794,7 +796,7 @@ function carpetaRaiz_() {
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('CARPETA_RAIZ_ID') || leerConfig_().CARPETA_RAIZ_ID;
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) { } }
-  const f = DriveApp.createFolder('Acredita Sur - Documentos');
+  const f = DriveApp.createFolder('Acredita Montt - Documentos');
   props.setProperty('CARPETA_RAIZ_ID', f.getId());
   guardarConfigInterna_('CARPETA_RAIZ_ID', f.getId());
   return f;
@@ -826,13 +828,13 @@ function ss_() {
   const id = PropertiesService.getScriptProperties().getProperty('SS_ID');
   if (id) { try { return SpreadsheetApp.openById(id); } catch (e) { } }
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (!ss) throw new Error('No se encontró la planilla. Ábrela y usa el menú Acredita Sur → Instalar.');
+  if (!ss) throw new Error('No se encontró la planilla. Ábrela y usa el menú Acredita Montt → Instalar.');
   return ss;
 }
 
 function hoja_(nombre) {
   const sh = ss_().getSheetByName(nombre);
-  if (!sh) throw new Error('Falta la hoja "' + nombre + '". Usa el menú Acredita Sur → Instalar / reparar sistema.');
+  if (!sh) throw new Error('Falta la hoja "' + nombre + '". Usa el menú Acredita Montt → Instalar / reparar sistema.');
   return sh;
 }
 
@@ -898,6 +900,26 @@ function nuevoId_(nombre, registros) {
     if (m && m[1].toUpperCase() === esq.prefijo) max = Math.max(max, parseInt(m[2], 10));
   });
   return esq.prefijo + String(max + 1).padStart(esq.digitos, '0');
+}
+
+/** Actualiza el nombre antiguo "Acredita Sur" en la planilla, la configuración y la carpeta de Drive. */
+function migrarNombre_() {
+  const viejo = 'Acredita Sur', nuevo = 'Acredita Montt';
+  try {
+    const ss = ss_();
+    if (ss.getName() === viejo) ss.rename(nuevo);
+    const sh = ss.getSheetByName('Config');
+    if (sh) {
+      const v = sh.getDataRange().getValues();
+      const i = v.findIndex(r => String(r[0]).trim() === 'NOMBRE_SISTEMA');
+      if (i >= 0 && String(v[i][1]).trim() === viejo) sh.getRange(i + 1, 2).setValue(nuevo);
+    }
+    const id = PropertiesService.getScriptProperties().getProperty('CARPETA_RAIZ_ID');
+    if (id) {
+      const f = DriveApp.getFolderById(id);
+      if (f.getName() === viejo + ' - Documentos') f.setName(nuevo + ' - Documentos');
+    }
+  } catch (e) { console.log('migrarNombre_: ' + e); }
 }
 
 /** Si alguien escribe filas directo en la planilla sin ID, se lo asigna. */
