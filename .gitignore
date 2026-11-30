@@ -1,0 +1,5 @@
+# Datos locales de clasp (cada usuario tiene su propio scriptId)
+.clasp.json
+.clasprc.json
+node_modules/
+.DS_Store

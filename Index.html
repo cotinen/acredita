@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<title>Acredita Sur</title>
+<style>
+  :root{
+    --mar:#0b4f6c; --mar2:#08394f; --espuma:#e8f1f5; --salmon:#ef7d5e; --salmon2:#d9623f;
+    --tinta:#1b2a33; --gris:#5f707a; --linea:#d7e2e8; --fondo:#f4f8fa;
+    --ok:#1e7b4a; --okf:#dcf3e5; --warn:#8a5300; --warnf:#fff1d6; --mal:#b3261e; --malf:#fde2e1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--tinta);background:var(--fondo);font-size:14px}
+  header{background:linear-gradient(135deg,var(--mar2),var(--mar));color:#fff;padding:14px 20px 0}
+  .marca{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .marca h1{margin:0;font-size:22px;letter-spacing:.3px}
+  .marca h1 span{color:var(--salmon)}
+  .marca small{opacity:.8}
+  .marca .der{margin-left:auto;display:flex;gap:8px}
+  .marca .der a{color:#fff;font-size:12px;opacity:.85;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:4px 9px;border-radius:14px}
+  nav{display:flex;gap:2px;margin-top:12px;overflow-x:auto}
+  nav button{background:transparent;border:0;color:#cfe3ec;padding:10px 14px;font-size:14px;cursor:pointer;border-radius:8px 8px 0 0;white-space:nowrap}
+  nav button.activo{background:var(--fondo);color:var(--mar);font-weight:600}
+  main{max-width:1240px;margin:0 auto;padding:18px}
+  section{display:none} section.activo{display:block}
+  .tarjeta{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:16px;margin-bottom:16px}
+  .tarjeta h2{margin:0 0 4px;font-size:17px;color:var(--mar)}
+  .tarjeta .sub{color:var(--gris);font-size:12.5px;margin:0 0 12px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:14px;border-left:5px solid var(--mar)}
+  .kpi b{display:block;font-size:28px;line-height:1.1}
+  .kpi span{color:var(--gris);font-size:12.5px}
+  .kpi.warn{border-left-color:#e3a21a} .kpi.mal{border-left-color:var(--mal)} .kpi.ok{border-left-color:var(--ok)}
+  .fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .fila .esp{flex:1}
+  input,select,textarea{font:inherit;padding:8px 10px;border:1px solid #c3d3db;border-radius:8px;background:#fff;color:var(--tinta);width:100%}
+  input[type=checkbox],input[type=radio]{width:auto}
+  .fila input,.fila select{width:auto;min-width:170px}
+  label{font-size:12.5px;color:var(--gris);display:block;margin:0 0 4px}
+  .campo{margin-bottom:12px}
+  .ayuda{font-size:12px;color:var(--gris);margin-top:4px}
+  .btn{background:var(--mar);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+  .btn:hover{background:var(--mar2)}
+  .btn.salmon{background:var(--salmon)} .btn.salmon:hover{background:var(--salmon2)}
+  .btn.claro{background:var(--espuma);color:var(--mar)} .btn.claro:hover{background:#d6e7ee}
+  .btn.peligro{background:#fff;color:var(--mal);border:1px solid #f1b8b3}
+  .btn.mini{padding:5px 9px;font-size:12.5px;font-weight:500}
+  .btn.wa{background:#1f9d55} .btn.wa:hover{background:#188346}
+  .tabla{width:100%;border-collapse:collapse}
+  .tabla th{font-size:12px;text-transform:uppercase;letter-spacing:.3px;color:var(--gris);text-align:left;padding:8px;border-bottom:2px solid var(--linea);background:#fafcfd;position:sticky;top:0}
+  .tabla td{padding:8px;border-bottom:1px solid #edf2f5;vertical-align:middle}
+  .tabla tr:hover td{background:#fafcfd}
+  .scroll{overflow:auto;max-height:520px}
+  .badge{display:inline-block;padding:3px 9px;border-radius:12px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .b-VIGENTE,.b-SIN{background:var(--okf);color:var(--ok)}
+  .b-POR{background:var(--warnf);color:var(--warn)}
+  .b-VENCIDO,.b-FALTA{background:var(--malf);color:var(--mal)}
+  .b-gris{background:#eef2f4;color:var(--gris)}
+  .matriz td.c{text-align:center;cursor:pointer;font-weight:700;min-width:46px}
+  .matriz th.t{font-size:10.5px;text-transform:none;max-width:92px;min-width:70px;white-space:normal;line-height:1.2;vertical-align:bottom}
+  .c-ok{background:var(--okf);color:var(--ok)} .c-warn{background:var(--warnf);color:var(--warn)}
+  .c-mal{background:var(--malf);color:var(--mal)} .c-falta{background:#f3f5f6;color:#9aa8b0}
+  .leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--gris);margin-top:10px}
+  .leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+  .vacio{color:var(--gris);text-align:center;padding:22px}
+  .lista-check{max-height:340px;overflow:auto;border:1px solid var(--linea);border-radius:8px}
+  .lista-check label{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid #edf2f5;margin:0;color:var(--tinta);font-size:14px;cursor:pointer}
+  .lista-check label:hover{background:#fafcfd}
+  .lista-check .der{margin-left:auto}
+  .resultado{border:2px solid var(--ok);background:#f4fbf7;border-radius:12px;padding:14px;margin-top:14px}
+  .resultado.con-faltas{border-color:#e3a21a;background:#fffaf0}
+  .nota{background:var(--espuma);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5}
+  .nota b{color:var(--mar)}
+  /* Modal */
+  #fondoModal{position:fixed;inset:0;background:rgba(8,40,55,.55);display:none;align-items:flex-start;justify-content:center;padding:30px 12px;z-index:50;overflow:auto}
+  #fondoModal.abierto{display:flex}
+  #modal{background:#fff;border-radius:14px;width:100%;max-width:640px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  #modal .cab{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid var(--linea)}
+  #modal .cab h3{margin:0;font-size:17px;color:var(--mar)}
+  #modal .cab button{margin-left:auto;background:none;border:0;font-size:24px;cursor:pointer;color:var(--gris)}
+  #modal .cuerpo{padding:18px}
+  #modal .pie{display:flex;gap:8px;justify-content:flex-end;padding-top:6px}
+  /* Cargando y avisos */
+  #cargando{position:fixed;inset:0;background:rgba(244,248,250,.75);display:none;align-items:center;justify-content:center;z-index:80;flex-direction:column;gap:12px;color:var(--mar);font-weight:600}
+  #cargando.si{display:flex}
+  .rueda{width:42px;height:42px;border:4px solid #cfe0e8;border-top-color:var(--salmon);border-radius:50%;animation:g 0.9s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:10px;opacity:0;transition:.25s;z-index:90;max-width:90vw}
+  #toast.ver{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.error{background:var(--mal)}
+  a{color:var(--mar)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{background:var(--espuma);color:var(--mar);padding:3px 9px;border-radius:12px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">
+    <h1>Acredita <span>Sur</span></h1>
+    <small id="subtitulo">Control de documentos de contratistas · salmonicultura</small>
+    <div class="der">
+      <a id="lnkPlanilla" href="#" target="_blank">📊 Planilla</a>
+      <a id="lnkCarpeta" href="#" target="_blank">📁 Drive</a>
+    </div>
+  </div>
+  <nav id="nav">
+    <button data-v="panel" class="activo">📋 Panel</button>
+    <button data-v="trabajadores">👷 Trabajadores</button>
+    <button data-v="documentos">📄 Documentos</button>
+    <button data-v="carpeta">📦 Carpeta mandante</button>
+    <button data-v="maestros">🏢 Empresas y mandantes</button>
+    <button data-v="config">⚙️ Configuración</button>
+  </nav>
+</header>
+
+<main>
+  <!-- PANEL -->
+  <section id="v-panel" class="activo">
+    <div class="kpis" id="kpis"></div>
+    <div class="tarjeta">
+      <div class="fila"><div><h2>Próximos vencimientos</h2><p class="sub" style="margin:0">Documentos por vencer y vencidos, del más urgente al menos urgente.</p></div>
+        <div class="esp"></div><button class="btn salmon" onclick="abrirSubida({})">➕ Subir documento</button></div>
+      <div class="scroll" id="tablaUrgentes"></div>
+    </div>
+    <div class="tarjeta">
+      <h2>Matriz de cumplimiento</h2>
+      <p class="sub">Cada fila es un trabajador y cada columna un documento. Haz clic en una celda para subir o renovar ese documento.</p>
+      <div class="fila">
+        <select id="mxMandante" onchange="renderMatriz()"></select>
+        <select id="mxEmpresa" onchange="renderMatriz()"></select>
+      </div>
+      <div class="scroll" id="matriz"></div>
+      <div class="leyenda"><span><i class="c-ok"></i>✔ Vigente</span><span><i class="c-warn"></i>Días que faltan (por vencer)</span><span><i class="c-mal"></i>✖ Vencido</span><span><i class="c-falta"></i>— Falta cargar</span></div>
+    </div>
+  </section>
+
+  <!-- TRABAJADORES -->
+  <section id="v-trabajadores">
+    <div class="tarjeta">
+      <div class="fila">
+        <input id="buscaTrab" placeholder="🔎 Buscar por nombre, RUT o cargo" oninput="renderTrabajadores()">
+        <select id="filtroEmpTrab" onchange="renderTrabajadores()"></select>
+        <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="verInactivos" onchange="renderTrabajadores()"> Ver inactivos</label>
+        <div class="esp"></div>
+        <button class="btn salmon" onclick="abrirFormulario('trabajador')">➕ Nuevo trabajador</button>
+      </div>
+      <div class="scroll" id="tablaTrab"></div>
+    </div>
+  </section>
+
+  <!-- DOCUMENTOS -->
+  <section id="v-documentos">
+    <div class="tarjeta">
+      <div class="fila">
+        <input id="buscaDoc" placeholder="🔎 Buscar documento o titular" oninput="renderDocumentos()">
+        <select id="filtroEstado" onchange="renderDocumentos()">
+          <option value="">Todos los estados</option><option>POR VENCER</option><option>VENCIDO</option><option>VIGENTE</option><option>SIN VENCIMIENTO</option>
+        </select>
+        <select id="filtroEmpDoc" onchange="renderDocumentos()"></select>
+        <div class="esp"></div>
+        <button class="btn salmon" onclick="abrirSubida({})">➕ Subir documento</button>
+      </div>
+      <div class="scroll" id="tablaDocs"></div>
+    </div>
+  </section>
+
+  <!-- CARPETA MANDANTE -->
+  <section id="v-carpeta">
+    <div class="grid2">
+      <div class="tarjeta">
+        <h2>Armar carpeta para la empresa mandante</h2>
+        <p class="sub">Copia en Drive los documentos vigentes de los trabajadores elegidos, agrega un resumen en PDF y un archivo ZIP listo para enviar.</p>
+        <div class="campo"><label>1. Empresa mandante (define qué documentos se exigen)</label><select id="cMandante" onchange="renderListaCarpeta()"></select></div>
+        <div class="campo"><label>2. Empresa contratista</label><select id="cEmpresa" onchange="renderListaCarpeta()"></select></div>
+        <div class="campo"><label style="display:flex;gap:8px;align-items:center;color:var(--tinta)"><input type="checkbox" id="cIncluirEmpresa" checked> Incluir documentos de la empresa (F30, F30-1, mutualidad…)</label></div>
+        <div class="campo">
+          <div class="fila" style="margin-bottom:6px"><label style="margin:0">3. Trabajadores que van a faena</label><div class="esp"></div>
+            <button class="btn claro mini" onclick="marcarTodos(true)">Marcar todos</button><button class="btn claro mini" onclick="marcarTodos(false)">Ninguno</button></div>
+          <div class="lista-check" id="cLista"></div>
+        </div>
+        <button class="btn salmon" onclick="armarCarpeta()">📦 Armar carpeta</button>
+        <div id="cResultado"></div>
+      </div>
+      <div class="tarjeta">
+        <h2>Carpetas armadas</h2>
+        <p class="sub">Últimos envíos preparados. El link abre la carpeta en tu Google Drive.</p>
+        <div class="scroll" id="tablaEnvios"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAESTROS -->
+  <section id="v-maestros">
+    <div class="tarjeta">
+      <div class="fila"><div><h2>Empresas contratistas</h2><p class="sub" style="margin:0">El encargado de cada empresa puede recibir los avisos por WhatsApp.</p></div><div class="esp"></div>
+        <button class="btn salmon" onclick="abrirFormulario('empresa')">➕ Nueva empresa</button></div>
+      <div class="scroll" id="tablaEmpresas"></div>
+    </div>
+    <div class="tarjeta">
+      <div class="fila"><div><h2>Empresas mandantes</h2><p class="sub" style="margin:0">Indica qué documentos exige cada mandante para entrar a sus centros.</p></div><div class="esp"></div>
+        <button class="btn salmon" onclick="abrirFormulario('mandante')">➕ Nuevo mandante</button></div>
+      <div class="scroll" id="tablaMandantes"></div>
+    </div>
+    <div class="tarjeta">
+      <div class="fila"><div><h2>Tipos de documento</h2><p class="sub" style="margin:0">Lista de documentos que controla el sistema. Puedes agregar, editar o desactivar.</p></div><div class="esp"></div>
+        <button class="btn salmon" onclick="abrirFormulario('tipo')">➕ Nuevo tipo</button></div>
+      <div class="scroll" id="tablaTipos"></div>
+    </div>
+  </section>
+
+  <!-- CONFIGURACIÓN -->
+  <section id="v-config">
+    <div class="grid2">
+      <div class="tarjeta">
+        <h2>Avisos de vencimiento</h2>
+        <p class="sub">Cuándo y a quién se avisa por WhatsApp.</p>
+        <div id="formConfig"></div>
+        <div class="fila" style="margin-top:8px">
+          <button class="btn" onclick="guardarConfig()">💾 Guardar configuración</button>
+          <button class="btn wa" onclick="probar()">📲 Enviar WhatsApp de prueba</button>
+          <button class="btn claro" onclick="revisarAhora()">🔔 Revisar y avisar ahora</button>
+        </div>
+      </div>
+      <div>
+        <div class="tarjeta">
+          <h2>¿Cómo funcionan los avisos?</h2>
+          <div class="nota" id="notaAvisos"></div>
+        </div>
+        <div class="tarjeta">
+          <h2>Últimos avisos enviados</h2>
+          <div class="scroll" id="tablaAlertas" style="max-height:380px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="fondoModal" onclick="if(event.target===this)cerrarModal()">
+  <div id="modal"><div class="cab"><h3 id="modalTitulo"></h3><button onclick="cerrarModal()" aria-label="Cerrar">×</button></div><div class="cuerpo" id="modalCuerpo"></div></div>
+</div>
+<div id="cargando"><div class="rueda"></div><div id="cargandoTxt">Cargando…</div></div>
+<div id="toast"></div>
+
+<script>
+let D = null;
+let M = { emp: {}, trab: {}, tipo: {}, man: {} };
+
+// ---------- Utilidades ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const fechaCL = t => t ? String(t).split('-').reverse().join('-') : '';
+const esSi = v => ['SI', 'SÍ', 'TRUE', 'X', '1', 'YES'].indexOf(String(v).trim().toUpperCase()) >= 0;
+
+function api(fn, ...args) {
+  return new Promise((ok, mal) => { google.script.run.withSuccessHandler(ok).withFailureHandler(mal)[fn](...args); });
+}
+function cargando(si, txt) { $('cargando').classList.toggle('si', si); $('cargandoTxt').textContent = txt || 'Cargando…'; }
+let tToast;
+function toast(msg, error) {
+  const t = $('toast'); t.textContent = msg; t.className = error ? 'ver error' : 'ver';
+  clearTimeout(tToast); tToast = setTimeout(() => t.className = '', error ? 7000 : 3500);
+}
+function fallo(e) { cargando(false); toast('⚠️ ' + (e && e.message ? e.message : e), true); }
+
+async function ejecutar(txt, fn, ...args) {
+  cargando(true, txt);
+  try { const r = await api(fn, ...args); cargando(false); return r; }
+  catch (e) { fallo(e); throw e; }
+}
+
+function normalizarTel(t) {
+  let d = String(t || '').replace(/\D/g, ''); if (!d) return '';
+  const c = String((D && D.config.CODIGO_PAIS) || '56').replace(/\D/g, '') || '56';
+  if (d.indexOf('00') === 0) d = d.slice(2);
+  if (d.indexOf(c) === 0 && d.length > 9) return d;
+  if (c === '56' && d.length === 8) return '569' + d;
+  return c + d;
+}
+
+function badge(estado, dias) {
+  const e = String(estado || '');
+  const cls = e.indexOf('POR') === 0 ? 'b-POR' : e.indexOf('SIN') === 0 ? 'b-SIN' : 'b-' + e;
+  let extra = '';
+  if (e === 'POR VENCER') extra = dias === 0 ? ' · HOY' : ' · ' + dias + ' d';
+  if (e === 'VENCIDO' && dias !== '') extra = ' · hace ' + Math.abs(dias) + ' d';
+  return '<span class="badge ' + cls + '">' + esc(e + extra) + '</span>';
+}
+
+function opciones(lista, valor, vacio) {
+  return (vacio !== undefined ? '<option value="">' + esc(vacio) + '</option>' : '') +
+    lista.map(x => '<option value="' + esc(x.v) + '"' + (String(x.v) === String(valor) ? ' selected' : '') + '>' + esc(x.t) + '</option>').join('');
+}
+
+function tiposActivos(ambito) {
+  return D.tipos.filter(t => esSi(t.activo) && (!ambito || String(t.ambito).toUpperCase() === ambito));
+}
+function exigidosMandante(mandanteId, ambito) {
+  const m = M.man[mandanteId];
+  const base = tiposActivos(ambito);
+  if (!m || !String(m.exigidos).trim()) return base;
+  const toks = String(m.exigidos).split(/[,;\n]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+  const out = [];
+  toks.forEach(tk => {
+    const t = D.tipos.find(x => String(x.id).toUpperCase() === tk) || D.tipos.find(x => String(x.nombre).toUpperCase() === tk);
+    if (t && String(t.ambito).toUpperCase() === ambito && out.indexOf(t) < 0) out.push(t);
+  });
+  return out;
+}
+function docDe(ambito, titularId, tipoId) {
+  return D.documentos.find(d => d.ambito === ambito && String(d.titularId) === String(titularId) && String(d.tipoId) === String(tipoId));
+}
+function trabActivos(empresaId) {
+  return D.trabajadores.filter(t => esSi(t.activo) && (!empresaId || String(t.empresaId) === String(empresaId)));
+}
+
+// ---------- Carga y navegación ----------
+async function cargar() {
+  cargando(true, 'Cargando datos…');
+  try { setDatos(await api('datosIniciales')); cargando(false); }
+  catch (e) { fallo(e); }
+}
+function setDatos(d) {
+  D = d;
+  M = { emp: {}, trab: {}, tipo: {}, man: {} };
+  D.empresas.forEach(x => M.emp[x.id] = x); D.trabajadores.forEach(x => M.trab[x.id] = x);
+  D.tipos.forEach(x => M.tipo[x.id] = x); D.mandantes.forEach(x => M.man[x.id] = x);
+  document.title = (D.config.NOMBRE_SISTEMA || 'Acredita Sur') + ' — Control de documentos';
+  $('lnkPlanilla').href = D.urlPlanilla; $('lnkCarpeta').href = D.urlCarpeta;
+  llenarFiltros(); renderTodo();
+}
+function renderTodo() {
+  renderPanel(); renderTrabajadores(); renderDocumentos(); renderListaCarpeta(); renderEnvios(); renderMaestros(); renderConfig();
+}
+function llenarFiltros() {
+  const emps = D.empresas.filter(e => esSi(e.activa)).map(e => ({ v: e.id, t: e.nombre }));
+  const mans = D.mandantes.filter(m => esSi(m.activo)).map(m => ({ v: m.id, t: m.nombre }));
+  const keep = id => $(id).value;
+  $('mxEmpresa').innerHTML = opciones(emps, keep('mxEmpresa'), 'Todas las empresas');
+  $('filtroEmpTrab').innerHTML = opciones(emps, keep('filtroEmpTrab'), 'Todas las empresas');
+  $('filtroEmpDoc').innerHTML = opciones(emps, keep('filtroEmpDoc'), 'Todas las empresas');
+  $('mxMandante').innerHTML = opciones(mans, keep('mxMandante'), 'Todos los documentos (sin filtro de mandante)');
+  const mSel = keep('cMandante') || (mans[0] ? mans[0].v : '');
+  $('cMandante').innerHTML = opciones(mans, mSel, '— Sin mandante: incluir todo lo vigente —');
+  const eSel = keep('cEmpresa') || (emps[0] ? emps[0].v : '');
+  $('cEmpresa').innerHTML = opciones(emps, eSel, 'Todas las empresas');
+}
+document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => irA(b.dataset.v)));
+function irA(v) {
+  document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('activo', x.dataset.v === v));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('activo', s.id === 'v-' + v));
+  window.scrollTo(0, 0);
+}
+
+// ---------- Panel ----------
+function renderPanel() {
+  const docs = D.documentos;
+  const por = docs.filter(d => d.estado === 'POR VENCER').length;
+  const ven = docs.filter(d => d.estado === 'VENCIDO').length;
+  const ok = docs.filter(d => d.estado === 'VIGENTE' || d.estado === 'SIN VENCIMIENTO').length;
+  $('kpis').innerHTML =
+    '<div class="kpi"><b>' + trabActivos().length + '</b><span>Trabajadores activos</span></div>' +
+    '<div class="kpi ok"><b>' + ok + '</b><span>Documentos al día</span></div>' +
+    '<div class="kpi warn"><b>' + por + '</b><span>Por vencer (próximos ' + esc(String(D.config.DIAS_AVISO).split(',')[0]) + ' días)</span></div>' +
+    '<div class="kpi mal"><b>' + ven + '</b><span>Vencidos</span></div>';
+
+  const urg = docs.filter(d => d.estado === 'POR VENCER' || d.estado === 'VENCIDO').sort((a, b) => a.diasRestantes - b.diasRestantes);
+  $('tablaUrgentes').innerHTML = urg.length ? '<table class="tabla"><tr><th>Estado</th><th>Documento</th><th>Titular</th><th>Empresa</th><th>Vence</th><th></th></tr>' +
+    urg.map(d => '<tr><td>' + badge(d.estado, d.diasRestantes) + '</td><td>' + esc(d.tipo) + '</td><td>' + esc(d.titular) + '</td><td>' + esc(d.empresaNombre) +
+      '</td><td>' + fechaCL(d.fechaVencimiento) + '</td><td style="white-space:nowrap">' +
+      '<a class="btn claro mini" href="' + esc(d.archivoUrl) + '" target="_blank">Ver</a> ' +
+      '<button class="btn mini" onclick="abrirSubida({ambito:\'' + esc(d.ambito) + '\',titularId:\'' + esc(d.titularId) + '\',tipoId:\'' + esc(d.tipoId) + '\'})">Renovar</button> ' +
+      linkWhatsApp(d) + '</td></tr>').join('') + '</table>'
+    : '<div class="vacio">🎉 No hay documentos por vencer ni vencidos.</div>';
+  renderMatriz();
+}
+
+function linkWhatsApp(d) {
+  let tel = '', nombre = '';
+  if (d.ambito === 'TRABAJADOR' && M.trab[d.titularId] && M.trab[d.titularId].whatsapp) { tel = M.trab[d.titularId].whatsapp; nombre = M.trab[d.titularId].nombre; }
+  else if (M.emp[d.empresaId] && M.emp[d.empresaId].whatsapp) { tel = M.emp[d.empresaId].whatsapp; nombre = M.emp[d.empresaId].encargado || M.emp[d.empresaId].nombre; }
+  const n = normalizarTel(tel);
+  if (!n) return '';
+  const txt = 'Hola ' + nombre + ', te recordamos que el documento "' + d.tipo + '" de ' + d.titular +
+    (d.estado === 'VENCIDO' ? ' venció el ' : ' vence el ') + fechaCL(d.fechaVencimiento) + '. Por favor renuévalo para no perder el acceso a faena.';
+  return '<a class="btn wa mini" target="_blank" href="https://wa.me/' + n + '?text=' + encodeURIComponent(txt) + '" title="Enviar recordatorio manual">WhatsApp</a>';
+}
+
+function renderMatriz() {
+  const tipos = exigidosMandante($('mxMandante').value, 'TRABAJADOR');
+  const trabs = trabActivos($('mxEmpresa').value).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre)));
+  if (!trabs.length) { $('matriz').innerHTML = '<div class="vacio">Aún no hay trabajadores activos. Agrégalos en la pestaña Trabajadores.</div>'; return; }
+  if (!tipos.length) { $('matriz').innerHTML = '<div class="vacio">Este mandante no tiene documentos de trabajador exigidos.</div>'; return; }
+  let h = '<table class="tabla matriz"><tr><th>Trabajador</th><th>Cumple</th>' + tipos.map(t => '<th class="t" title="' + esc(t.nombre) + '">' + esc(t.nombre) + '</th>').join('') + '</tr>';
+  trabs.forEach(tr => {
+    let okN = 0;
+    const celdas = tipos.map(t => {
+      const d = docDe('TRABAJADOR', tr.id, t.id);
+      let cls = 'c-falta', txt = '—', tit = 'Falta cargar';
+      if (d) {
+        if (d.estado === 'VENCIDO') { cls = 'c-mal'; txt = '✖'; tit = 'Vencido el ' + fechaCL(d.fechaVencimiento); }
+        else if (d.estado === 'POR VENCER') { cls = 'c-warn'; txt = d.diasRestantes + 'd'; tit = 'Vence el ' + fechaCL(d.fechaVencimiento); okN++; }
+        else { cls = 'c-ok'; txt = '✔'; tit = d.fechaVencimiento ? 'Vigente hasta ' + fechaCL(d.fechaVencimiento) : 'No vence'; okN++; }
+      }
+      return '<td class="c ' + cls + '" title="' + esc(t.nombre + ': ' + tit) + '" onclick="abrirSubida({ambito:\'TRABAJADOR\',titularId:\'' + esc(tr.id) + '\',tipoId:\'' + esc(t.id) + '\'})">' + txt + '</td>';
+    }).join('');
+    const pct = Math.round(okN * 100 / tipos.length);
+    h += '<tr><td><b>' + esc(tr.nombre) + '</b><br><small style="color:var(--gris)">' + esc(tr.rut) + ' · ' + esc(tr.cargo) + '</small></td><td>' +
+      '<span class="badge ' + (pct === 100 ? 'b-VIGENTE' : pct >= 70 ? 'b-POR' : 'b-VENCIDO') + '">' + pct + '%</span></td>' + celdas + '</tr>';
+  });
+  $('matriz').innerHTML = h + '</table>';
+}
+
+// ---------- Trabajadores ----------
+function renderTrabajadores() {
+  const q = $('buscaTrab').value.trim().toLowerCase();
+  const emp = $('filtroEmpTrab').value, inact = $('verInactivos').checked;
+  const lista = D.trabajadores.filter(t => (inact || esSi(t.activo)) && (!emp || String(t.empresaId) === emp) &&
+    (!q || (t.nombre + ' ' + t.rut + ' ' + t.cargo).toLowerCase().indexOf(q) >= 0))
+    .sort((a, b) => String(a.nombre).localeCompare(String(b.nombre)));
+  if (!lista.length) { $('tablaTrab').innerHTML = '<div class="vacio">No hay trabajadores que coincidan. Usa “➕ Nuevo trabajador”.</div>'; return; }
+  $('tablaTrab').innerHTML = '<table class="tabla"><tr><th>Trabajador</th><th>Cargo</th><th>Empresa</th><th>WhatsApp</th><th>Documentos</th><th></th></tr>' +
+    lista.map(t => {
+      const ds = D.documentos.filter(d => d.ambito === 'TRABAJADOR' && String(d.titularId) === String(t.id));
+      const v = ds.filter(d => d.estado === 'VENCIDO').length, p = ds.filter(d => d.estado === 'POR VENCER').length, ok = ds.length - v - p;
+      return '<tr><td><b>' + esc(t.nombre) + '</b><br><small style="color:var(--gris)">' + esc(t.rut) + (esSi(t.activo) ? '' : ' · INACTIVO') + '</small></td><td>' + esc(t.cargo) +
+        '</td><td>' + esc(M.emp[t.empresaId] ? M.emp[t.empresaId].nombre : '') + '</td><td>' + esc(t.whatsapp) + '</td><td>' +
+        '<span class="badge b-VIGENTE">✔ ' + ok + '</span> ' + (p ? '<span class="badge b-POR">! ' + p + '</span> ' : '') + (v ? '<span class="badge b-VENCIDO">✖ ' + v + '</span>' : '') +
+        '</td><td style="white-space:nowrap"><button class="btn mini" onclick="verTitular(\'TRABAJADOR\',\'' + esc(t.id) + '\')">📄 Documentos</button> ' +
+        '<button class="btn claro mini" onclick="abrirFormulario(\'trabajador\',\'' + esc(t.id) + '\')">Editar</button></td></tr>';
+    }).join('') + '</table>';
+}
+
+function verTitular(ambito, id) {
+  const reg = ambito === 'TRABAJADOR' ? M.trab[id] : M.emp[id];
+  if (!reg) return;
+  const tipos = tiposActivos(ambito);
+  const filas = tipos.map(t => {
+    const d = docDe(ambito, id, t.id);
+    return '<tr><td>' + esc(t.nombre) + '</td><td>' + (d ? badge(d.estado, d.diasRestantes) : '<span class="badge b-FALTA">FALTA</span>') + '</td><td>' +
+      (d && d.fechaVencimiento ? fechaCL(d.fechaVencimiento) : d ? 'No vence' : '') + '</td><td style="white-space:nowrap">' +
+      (d ? '<a class="btn claro mini" target="_blank" href="' + esc(d.archivoUrl) + '">Ver</a> ' : '') +
+      '<button class="btn mini" onclick="abrirSubida({ambito:\'' + ambito + '\',titularId:\'' + esc(id) + '\',tipoId:\'' + esc(t.id) + '\'})">' + (d ? 'Renovar' : 'Subir') + '</button></td></tr>';
+  }).join('');
+  abrirModal((ambito === 'TRABAJADOR' ? '👷 ' : '🏢 ') + reg.nombre,
+    (ambito === 'TRABAJADOR' ? '<p class="sub">RUT ' + esc(reg.rut) + ' · ' + esc(reg.cargo) + ' · ' + esc(M.emp[reg.empresaId] ? M.emp[reg.empresaId].nombre : '') + '</p>' : '') +
+    '<div class="scroll" style="max-height:420px"><table class="tabla"><tr><th>Documento</th><th>Estado</th><th>Vence</th><th></th></tr>' + filas + '</table></div>' +
+    '<div class="pie" style="margin-top:12px"><button class="btn claro" onclick="verHistorial(\'' + ambito + '\',\'' + esc(id) + '\')">🕑 Ver historial</button>' +
+    (ambito === 'TRABAJADOR' && reg.carpetaId ? '<a class="btn claro" target="_blank" href="https://drive.google.com/drive/folders/' + esc(reg.carpetaId) + '">📁 Carpeta en Drive</a>' : '') + '</div>', 760);
+}
+
+async function verHistorial(ambito, id) {
+  const h = await ejecutar('Buscando historial…', 'historialTitular', ambito, id);
+  abrirModal('🕑 Historial de documentos', h.length ? '<div class="scroll"><table class="tabla"><tr><th>Documento</th><th>Vence</th><th>Cargado</th><th>Situación</th><th></th></tr>' +
+    h.map(d => '<tr><td>' + esc(d.tipo) + '</td><td>' + fechaCL(d.fechaVencimiento) + '</td><td>' + fechaCL(d.fechaCarga) + '</td><td>' +
+      (esSi(d.vigente) ? '<span class="badge b-VIGENTE">ACTUAL</span>' : '<span class="badge b-gris">REEMPLAZADO</span>') +
+      '</td><td><a class="btn claro mini" target="_blank" href="' + esc(d.archivoUrl) + '">Ver</a></td></tr>').join('') + '</table></div>'
+    : '<div class="vacio">Sin documentos cargados.</div>', 760);
+}
+
+// ---------- Documentos ----------
+function renderDocumentos() {
+  const q = $('buscaDoc').value.trim().toLowerCase(), est = $('filtroEstado').value, emp = $('filtroEmpDoc').value;
+  const lista = D.documentos.filter(d => (!est || d.estado === est) && (!emp || String(d.empresaId) === emp) &&
+    (!q || (d.tipo + ' ' + d.titular).toLowerCase().indexOf(q) >= 0))
+    .sort((a, b) => (a.diasRestantes === '' ? 99999 : a.diasRestantes) - (b.diasRestantes === '' ? 99999 : b.diasRestantes));
+  $('tablaDocs').innerHTML = lista.length ? '<table class="tabla"><tr><th>Estado</th><th>Documento</th><th>Titular</th><th>Empresa</th><th>Emisión</th><th>Vence</th><th>Obs.</th><th></th></tr>' +
+    lista.map(d => '<tr><td>' + badge(d.estado, d.diasRestantes) + '</td><td>' + esc(d.tipo) + '</td><td>' + esc(d.titular) + '</td><td>' + esc(d.empresaNombre) +
+      '</td><td>' + fechaCL(d.fechaEmision) + '</td><td>' + (d.fechaVencimiento ? fechaCL(d.fechaVencimiento) : 'No vence') + '</td><td>' + esc(d.observacion) +
+      '</td><td style="white-space:nowrap"><a class="btn claro mini" target="_blank" href="' + esc(d.archivoUrl) + '">Ver</a> ' +
+      '<button class="btn mini" onclick="abrirSubida({ambito:\'' + esc(d.ambito) + '\',titularId:\'' + esc(d.titularId) + '\',tipoId:\'' + esc(d.tipoId) + '\'})">Renovar</button> ' +
+      '<button class="btn peligro mini" onclick="borrarDoc(\'' + esc(d.id) + '\')" title="Eliminar">🗑</button></td></tr>').join('') + '</table>'
+    : '<div class="vacio">No hay documentos con ese filtro.</div>';
+}
+
+async function borrarDoc(id) {
+  const d = D.documentos.find(x => x.id === id);
+  if (!confirm('¿Eliminar "' + d.tipo + '" de ' + d.titular + '?\n\nEl archivo va a la papelera de Google Drive (se puede recuperar durante 30 días).')) return;
+  setDatos(await ejecutar('Eliminando…', 'eliminarDocumento', id));
+  toast('Documento eliminado');
+}
+
+function abrirSubida(pre) {
+  pre = pre || {};
+  vencAuto = true;
+  let ambito = pre.ambito || (pre.tipoId && M.tipo[pre.tipoId] ? String(M.tipo[pre.tipoId].ambito).toUpperCase() : 'TRABAJADOR');
+  abrirModal('📄 Subir documento',
+    '<form id="fSubir" onsubmit="event.preventDefault();enviarDocumento()">' +
+    '<div class="grid2"><div class="campo"><label>¿De quién es el documento?</label><select id="sAmbito" onchange="sCambiaAmbito()">' +
+    '<option value="TRABAJADOR">De un trabajador</option><option value="EMPRESA">De la empresa contratista</option></select></div>' +
+    '<div class="campo"><label id="sLblTitular">Trabajador</label><select id="sTitular" required></select></div></div>' +
+    '<div class="campo"><label>Tipo de documento</label><select id="sTipo" required onchange="sSugerir(true)"></select></div>' +
+    '<div class="grid2"><div class="campo"><label>Fecha de emisión</label><input type="date" id="sEmision" onchange="sSugerir(false)"></div>' +
+    '<div class="campo"><label>Fecha de vencimiento</label><input type="date" id="sVence"><div class="ayuda" id="sAyuda"></div>' +
+    '<label style="display:flex;gap:6px;align-items:center;margin-top:6px;color:var(--tinta)"><input type="checkbox" id="sNoVence" onchange="$(\'sVence\').disabled=this.checked"> Este documento no vence</label></div></div>' +
+    '<div class="campo"><label>Archivo (PDF o foto, máximo 25 MB)</label><input type="file" id="sArchivo" required accept=".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx,image/*,application/pdf"></div>' +
+    '<div class="campo"><label>Observación (opcional)</label><input id="sObs" placeholder="Ej: emitido por Mutual, N° de folio…"></div>' +
+    '<div class="nota" style="margin-bottom:12px">Si ya existía este documento para el mismo titular, el anterior pasa al <b>historial</b> y los avisos se calculan con la nueva fecha.</div>' +
+    '<div class="pie"><button type="button" class="btn claro" onclick="cerrarModal()">Cancelar</button><button class="btn salmon">💾 Guardar documento</button></div></form>');
+  $('sAmbito').value = ambito;
+  sCambiaAmbito(pre.titularId, pre.tipoId);
+}
+function sCambiaAmbito(titularId, tipoId) {
+  const amb = $('sAmbito').value;
+  $('sLblTitular').textContent = amb === 'TRABAJADOR' ? 'Trabajador' : 'Empresa contratista';
+  const tit = amb === 'TRABAJADOR'
+    ? trabActivos().sort((a, b) => String(a.nombre).localeCompare(String(b.nombre))).map(t => ({ v: t.id, t: t.nombre + ' — ' + t.rut }))
+    : D.empresas.filter(e => esSi(e.activa)).map(e => ({ v: e.id, t: e.nombre }));
+  $('sTitular').innerHTML = opciones(tit, titularId || '', 'Elige…');
+  $('sTipo').innerHTML = opciones(tiposActivos(amb).map(t => ({ v: t.id, t: t.nombre })), tipoId || '', 'Elige…');
+  sSugerir(true);
+}
+let vencAuto = true;
+function sSugerir(cambioTipo) {
+  const t = M.tipo[$('sTipo').value];
+  const meses = t ? parseInt(t.vigenciaMeses, 10) : NaN;
+  $('sAyuda').textContent = t && !isNaN(meses) ? 'Vigencia habitual: ' + meses + (meses === 1 ? ' mes' : ' meses') + ' desde la emisión (se calcula sola; puedes cambiarla).' : '';
+  const em = $('sEmision').value;
+  if (!em || isNaN(meses)) return;
+  if (!cambioTipo && $('sVence').value && !vencAuto) return;
+  const p = em.split('-').map(Number);
+  const y = p[0] + Math.floor((p[1] - 1 + meses) / 12), m = (p[1] - 1 + meses) % 12;
+  const ultimo = new Date(y, m + 1, 0).getDate();
+  $('sVence').value = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(Math.min(p[2], ultimo)).padStart(2, '0');
+  vencAuto = true;
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'sVence') vencAuto = false; });
+
+async function enviarDocumento() {
+  const f = $('sArchivo').files[0];
+  if (!f) return toast('Adjunta el archivo', true);
+  if (f.size > 25 * 1024 * 1024) return toast('El archivo pesa más de 25 MB. Comprímelo o divídelo.', true);
+  if (!$('sNoVence').checked && !$('sVence').value) return toast('Indica la fecha de vencimiento o marca "Este documento no vence".', true);
+  cargando(true, 'Subiendo archivo a Google Drive…');
+  const base64 = await new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = mal; r.readAsDataURL(f); });
+  try {
+    const d = await api('subirDocumento', {
+      tipoId: $('sTipo').value, titularId: $('sTitular').value, fechaEmision: $('sEmision').value,
+      fechaVencimiento: $('sNoVence').checked ? '' : $('sVence').value, observacion: $('sObs').value,
+      archivo: { nombre: f.name, mimeType: f.type, base64: base64 }
+    });
+    cargando(false); cerrarModal(); setDatos(d); toast('✅ Documento guardado en Drive');
+  } catch (e) { fallo(e); }
+}
+
+// ---------- Carpeta para mandante ----------
+function renderListaCarpeta() {
+  const man = $('cMandante').value, emp = $('cEmpresa').value;
+  const exig = exigidosMandante(man, 'TRABAJADOR');
+  const marcados = new Set([...document.querySelectorAll('#cLista input:checked')].map(i => i.value));
+  const lista = trabActivos(emp).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre)));
+  $('cLista').innerHTML = lista.length ? lista.map(t => {
+    let ok = 0; exig.forEach(x => { const d = docDe('TRABAJADOR', t.id, x.id); if (d && d.estado !== 'VENCIDO') ok++; });
+    const completo = ok === exig.length;
+    return '<label><input type="checkbox" value="' + esc(t.id) + '"' + (marcados.has(String(t.id)) ? ' checked' : '') + '> ' + esc(t.nombre) +
+      ' <small style="color:var(--gris)">' + esc(t.rut) + '</small><span class="der badge ' + (completo ? 'b-VIGENTE' : 'b-POR') + '">' + ok + '/' + exig.length + ' docs</span></label>';
+  }).join('') : '<div class="vacio">No hay trabajadores activos en esta empresa.</div>';
+}
+function marcarTodos(v) { document.querySelectorAll('#cLista input').forEach(i => i.checked = v); }
+
+async function armarCarpeta() {
+  const ids = [...document.querySelectorAll('#cLista input:checked')].map(i => i.value);
+  const incluirEmpresa = $('cIncluirEmpresa').checked;
+  if (!ids.length && !incluirEmpresa) return toast('Marca al menos un trabajador.', true);
+  if (incluirEmpresa && !$('cEmpresa').value) return toast('Para incluir los documentos de la empresa, elige la empresa contratista.', true);
+  const r = await ejecutar('Armando carpeta en Drive… (puede tardar un minuto)', 'generarCarpetaMandante',
+    { mandanteId: $('cMandante').value, empresaId: $('cEmpresa').value, trabajadorIds: ids, incluirEmpresa: incluirEmpresa });
+  setDatos(r.datos);
+  $('cResultado').innerHTML = '<div class="resultado ' + (r.faltantes.length ? 'con-faltas' : '') + '"><b>✅ Carpeta lista: ' + esc(r.nombre) + '</b>' +
+    '<p>' + r.incluidos + ' documentos copiados.</p><div class="fila">' +
+    '<a class="btn" target="_blank" href="' + esc(r.carpetaUrl) + '">📁 Abrir carpeta</a>' +
+    (r.zipUrl ? '<a class="btn salmon" target="_blank" href="' + esc(r.zipUrl) + '">🗜️ Descargar ZIP</a>' : '') +
+    '<a class="btn claro" target="_blank" href="' + esc(r.resumenUrl) + '">📄 Resumen PDF</a></div>' +
+    (r.avisoZip ? '<p class="ayuda">' + esc(r.avisoZip) + '</p>' : '') +
+    (r.faltantes.length ? '<p><b>⚠️ Pendientes (' + r.faltantes.length + '):</b></p><ul>' + r.faltantes.map(f => '<li>' + esc(f) + '</li>').join('') + '</ul>' :
+      '<p>Todos los documentos exigidos están vigentes. 🎉</p>') +
+    '<p class="ayuda">Para enviarla: abre la carpeta → botón Compartir → agrega el correo del mandante, o descarga el ZIP y adjúntalo a un correo.</p></div>';
+}
+
+function renderEnvios() {
+  $('tablaEnvios').innerHTML = D.envios.length ? '<table class="tabla"><tr><th>Fecha</th><th>Mandante</th><th>Docs</th><th></th></tr>' +
+    D.envios.map(e => '<tr><td>' + esc(e.fecha) + '</td><td>' + esc(e.mandante) + '<br><small style="color:var(--gris)">' + esc(e.trabajadores) + '</small></td><td>' + esc(e.incluidos) +
+      (e.faltantes ? '<br><span class="badge b-POR" title="' + esc(e.faltantes) + '">con pendientes</span>' : '') + '</td><td style="white-space:nowrap">' +
+      '<a class="btn claro mini" target="_blank" href="' + esc(e.carpetaUrl) + '">Carpeta</a> ' + (e.zipUrl ? '<a class="btn claro mini" target="_blank" href="' + esc(e.zipUrl) + '">ZIP</a>' : '') + '</td></tr>').join('') + '</table>'
+    : '<div class="vacio">Todavía no has armado carpetas.</div>';
+}
+
+// ---------- Empresas, mandantes y tipos ----------
+function renderMaestros() {
+  $('tablaEmpresas').innerHTML = '<table class="tabla"><tr><th>ID</th><th>Empresa</th><th>RUT</th><th>Encargado</th><th>WhatsApp</th><th>Activa</th><th></th></tr>' +
+    D.empresas.map(e => '<tr><td>' + esc(e.id) + '</td><td><b>' + esc(e.nombre) + '</b></td><td>' + esc(e.rut) + '</td><td>' + esc(e.encargado) + '</td><td>' + esc(e.whatsapp) +
+      '</td><td>' + esc(e.activa) + '</td><td style="white-space:nowrap"><button class="btn mini" onclick="verTitular(\'EMPRESA\',\'' + esc(e.id) + '\')">📄 Documentos</button> ' +
+      '<button class="btn claro mini" onclick="abrirFormulario(\'empresa\',\'' + esc(e.id) + '\')">Editar</button></td></tr>').join('') + '</table>';
+  $('tablaMandantes').innerHTML = D.mandantes.length ? '<table class="tabla"><tr><th>ID</th><th>Mandante</th><th>Documentos exigidos</th><th>Contacto</th><th></th></tr>' +
+    D.mandantes.map(m => {
+      const ex = exigidosMandante(m.id, 'TRABAJADOR').concat(exigidosMandante(m.id, 'EMPRESA'));
+      return '<tr><td>' + esc(m.id) + '</td><td><b>' + esc(m.nombre) + '</b>' + (esSi(m.activo) ? '' : ' <span class="badge b-gris">inactivo</span>') + '</td><td><div class="chips">' +
+        ex.map(t => '<span class="chip">' + esc(t.nombre) + '</span>').join('') + '</div></td><td>' + esc(m.contacto) + '<br><small>' + esc(m.email) + '</small></td>' +
+        '<td><button class="btn claro mini" onclick="abrirFormulario(\'mandante\',\'' + esc(m.id) + '\')">Editar</button></td></tr>';
+    }).join('') + '</table>' : '<div class="vacio">Sin mandantes.</div>';
+  $('tablaTipos').innerHTML = '<table class="tabla"><tr><th>ID</th><th>Documento</th><th>Categoría</th><th>De</th><th>Vigencia</th><th>Avisos</th><th>Activo</th><th></th></tr>' +
+    D.tipos.map(t => '<tr><td>' + esc(t.id) + '</td><td><b>' + esc(t.nombre) + '</b></td><td>' + esc(t.categoria) + '</td><td>' + (String(t.ambito).toUpperCase() === 'EMPRESA' ? 'Empresa' : 'Trabajador') +
+      '</td><td>' + (t.vigenciaMeses ? esc(t.vigenciaMeses) + ' meses' : '—') + '</td><td>' + (t.diasAviso ? esc(t.diasAviso) + ' días' : '<small style="color:var(--gris)">generales</small>') +
+      '</td><td>' + esc(t.activo) + '</td><td><button class="btn claro mini" onclick="abrirFormulario(\'tipo\',\'' + esc(t.id) + '\')">Editar</button></td></tr>').join('') + '</table>';
+}
+
+const FORMULARIOS = {
+  empresa: { titulo: 'Empresa contratista', campos: [
+    ['nombre', 'Nombre o razón social', 'text', true], ['rut', 'RUT de la empresa', 'text'],
+    ['encargado', 'Encargado de acreditación', 'text'], ['whatsapp', 'WhatsApp del encargado (ej: +56912345678)', 'tel'],
+    ['apikey', 'ApiKey CallMeBot del encargado (solo si usas CallMeBot)', 'text'], ['email', 'Email', 'email'], ['activa', 'Activa', 'sino']] },
+  trabajador: { titulo: 'Trabajador', campos: [
+    ['rut', 'RUT (ej: 12.345.678-9)', 'text', true], ['nombre', 'Nombre completo', 'text', true], ['cargo', 'Cargo (ej: buzo, operario de centro, patrón)', 'text'],
+    ['empresaId', 'Empresa contratista', 'empresa', true], ['whatsapp', 'WhatsApp (ej: +56912345678)', 'tel'],
+    ['apikey', 'ApiKey CallMeBot (solo si el trabajador recibirá avisos)', 'text'], ['email', 'Email', 'email'], ['activo', 'Activo', 'sino']] },
+  tipo: { titulo: 'Tipo de documento', campos: [
+    ['nombre', 'Nombre del documento', 'text', true], ['categoria', 'Categoría (Salud, Cursos, Licencias…)', 'text'],
+    ['ambito', '¿De quién es?', 'ambito', true], ['vigenciaMeses', 'Vigencia habitual en meses (vacío si no aplica)', 'number'],
+    ['diasAviso', 'Días de aviso propios (vacío = usa los generales). Ej: 60,15', 'text'], ['activo', 'Activo', 'sino']] },
+  mandante: { titulo: 'Empresa mandante', campos: [
+    ['nombre', 'Nombre de la empresa mandante', 'text', true], ['contacto', 'Contacto', 'text'], ['email', 'Email', 'email'],
+    ['exigidos', 'Documentos que exige este mandante', 'tipos'], ['activo', 'Activo', 'sino']] }
+};
+
+function abrirFormulario(entidad, id) {
+  const def = FORMULARIOS[entidad];
+  const lista = { empresa: D.empresas, trabajador: D.trabajadores, tipo: D.tipos, mandante: D.mandantes }[entidad];
+  const reg = id ? lista.find(x => String(x.id) === String(id)) : {};
+  let h = '<form id="fEnt" onsubmit="event.preventDefault();guardarEnt(\'' + entidad + '\')"><input type="hidden" name="id" value="' + esc(reg.id || '') + '">';
+  def.campos.forEach(c => {
+    const [k, et, tipo, req] = c; const v = reg[k] !== undefined ? reg[k] : '';
+    h += '<div class="campo"><label>' + esc(et) + (req ? ' *' : '') + '</label>';
+    if (tipo === 'sino') h += '<select name="' + k + '">' + opciones([{ v: 'SI', t: 'Sí' }, { v: 'NO', t: 'No' }], v || 'SI') + '</select>';
+    else if (tipo === 'ambito') h += '<select name="' + k + '">' + opciones([{ v: 'TRABAJADOR', t: 'De cada trabajador' }, { v: 'EMPRESA', t: 'De la empresa contratista' }], String(v || 'TRABAJADOR').toUpperCase()) + '</select>';
+    else if (tipo === 'empresa') h += '<select name="' + k + '"' + (req ? ' required' : '') + '>' + opciones(D.empresas.filter(e => esSi(e.activa) || e.id === v).map(e => ({ v: e.id, t: e.nombre })), v || (D.empresas[0] ? D.empresas[0].id : ''), 'Elige…') + '</select>';
+    else if (tipo === 'tipos') {
+      const sel = new Set(exigidosMandante(reg.id, 'TRABAJADOR').concat(exigidosMandante(reg.id, 'EMPRESA')).map(t => t.id));
+      if (!reg.id || !String(reg.exigidos || '').trim()) sel.clear();
+      h += '<div class="lista-check" style="max-height:260px">' + tiposActivos().map(t => '<label><input type="checkbox" name="exigido" value="' + esc(t.id) + '"' + (sel.has(t.id) ? ' checked' : '') + '> ' + esc(t.nombre) +
+        '<span class="der chip">' + (String(t.ambito).toUpperCase() === 'EMPRESA' ? 'Empresa' : 'Trabajador') + '</span></label>').join('') + '</div><div class="ayuda">Si no marcas ninguno, la carpeta incluirá todos los documentos vigentes.</div>';
+    }
+    else h += '<input name="' + k + '" type="' + tipo + '" value="' + esc(v) + '"' + (req ? ' required' : '') + (tipo === 'number' ? ' min="0" step="1"' : '') + '>';
+    h += '</div>';
+  });
+  h += '<div class="pie"><button type="button" class="btn claro" onclick="cerrarModal()">Cancelar</button><button class="btn salmon">💾 Guardar</button></div></form>';
+  abrirModal((id ? 'Editar ' : 'Nuevo: ') + def.titulo.toLowerCase(), h);
+}
+
+async function guardarEnt(entidad) {
+  const f = $('fEnt'), datos = {};
+  new FormData(f).forEach((v, k) => { if (k !== 'exigido') datos[k] = v; });
+  if (entidad === 'mandante') datos.exigidos = [...f.querySelectorAll('input[name=exigido]:checked')].map(i => i.value).join(',');
+  try { setDatos(await ejecutar('Guardando…', 'guardarEntidad', entidad, datos)); cerrarModal(); toast('✅ Guardado'); } catch (e) { }
+}
+
+// ---------- Configuración ----------
+const CAMPOS_CONFIG = [
+  ['DIAS_AVISO', 'Días de aviso antes del vencimiento', 'text', 'Separa con comas. 30,7 = un aviso a los 30 días y el último a los 7. Puedes poner 45,15,3.'],
+  ['AVISAR_VENCIDOS', '¿Avisar también cuando ya venció?', 'sino', 'Envía un último aviso el día después del vencimiento.'],
+  ['HORA_AVISO', 'Hora del aviso diario (0 a 23)', 'number', 'Ej: 8 = todos los días a las 8:00 hrs de Chile.'],
+  ['PROVEEDOR_WHATSAPP', 'Servicio de WhatsApp', 'proveedor', ''],
+  ['TEXTMEBOT_APIKEY', 'ApiKey de TextMeBot', 'password', 'Se guarda oculta. Déjala así para no cambiarla.', 'TEXTMEBOT'],
+  ['ADMIN_NOMBRE', 'Tu nombre (administrador)', 'text', ''],
+  ['ADMIN_WHATSAPP', 'Tu WhatsApp (recibe todos los avisos)', 'tel', 'Ej: +56912345678'],
+  ['ADMIN_CALLMEBOT_APIKEY', 'Tu ApiKey de CallMeBot', 'text', 'La entrega CallMeBot por WhatsApp al activarlo (ver manual).', 'CALLMEBOT'],
+  ['AVISAR_ENCARGADO_EMPRESA', '¿Avisar al encargado de cada empresa?', 'sino', 'Usa el WhatsApp de la ficha de la empresa.'],
+  ['AVISAR_TRABAJADOR', '¿Avisar al propio trabajador?', 'sino', 'Usa el WhatsApp de la ficha del trabajador.'],
+  ['META_PHONE_NUMBER_ID', 'Meta: Phone number ID', 'text', '', 'META'],
+  ['META_TOKEN', 'Meta: token de acceso', 'password', 'Se guarda oculto. Déjalo así para no cambiarlo.', 'META'],
+  ['META_PLANTILLA', 'Meta: nombre de la plantilla', 'text', 'Debe tener 2 variables: {{1}} nombre y {{2}} detalle.', 'META'],
+  ['META_IDIOMA', 'Meta: idioma de la plantilla', 'text', 'Ej: es', 'META'],
+  ['META_VERSION_API', 'Meta: versión de la API', 'text', '', 'META'],
+  ['CODIGO_PAIS', 'Código de país', 'text', 'Chile = 56'],
+  ['EMAIL_RESUMEN', 'Correo para resumen de avisos (opcional)', 'email', 'Recibe una copia por correo cada vez que salen avisos.'],
+  ['NOMBRE_SISTEMA', 'Nombre del sistema', 'text', '']
+];
+function renderConfig() {
+  const c = D.config, prov = String(c.PROVEEDOR_WHATSAPP || '').toUpperCase();
+  $('formConfig').innerHTML = CAMPOS_CONFIG.map(f => {
+    const [k, et, tipo, ayuda, solo] = f; const v = c[k] || '';
+    let input;
+    if (tipo === 'sino') input = '<select id="cfg_' + k + '">' + opciones([{ v: 'SI', t: 'Sí' }, { v: 'NO', t: 'No' }], String(v).toUpperCase() === 'NO' ? 'NO' : 'SI') + '</select>';
+    else if (tipo === 'proveedor') input = '<select id="cfg_' + k + '" onchange="mostrarSegunProveedor()">' + opciones([{ v: 'TEXTMEBOT', t: 'TextMeBot (desde tu propio WhatsApp, a cualquier número)' }, { v: 'CALLMEBOT', t: 'CallMeBot (gratis, solo números activados)' }, { v: 'META', t: 'Meta WhatsApp Cloud API (oficial)' }, { v: 'NINGUNO', t: 'Ninguno (solo panel y correo)' }], prov || 'TEXTMEBOT') + '</select>';
+    else input = '<input id="cfg_' + k + '" type="' + tipo + '" value="' + esc(v) + '">';
+    return '<div class="campo" data-solo="' + (solo || '') + '"><label>' + esc(et) + '</label>' + input + (ayuda ? '<div class="ayuda">' + esc(ayuda) + '</div>' : '') + '</div>';
+  }).join('');
+  mostrarSegunProveedor();
+  const dias = String(c.DIAS_AVISO).split(',');
+  $('notaAvisos').innerHTML = 'Cada día a las <b>' + esc(c.HORA_AVISO) + ':00 hrs</b> el sistema revisa todos los documentos. Cuando a un documento le quedan <b>' +
+    esc(dias.join(' o ')) + ' días</b> envía un WhatsApp' + (esSi(c.AVISAR_VENCIDOS) ? ', y uno más si llega a vencer' : '') + '.<br><br>' +
+    'Cada persona recibe <b>un solo mensaje</b> con todos sus documentos, y cada aviso se envía <b>una sola vez</b> (queda registrado en la hoja Alertas).<br><br>' +
+    'Un tipo de documento puede tener sus propios días de aviso (pestaña Empresas y mandantes → Tipos de documento).';
+  $('tablaAlertas').innerHTML = D.alertas.length ? '<table class="tabla"><tr><th>Fecha</th><th>Documento</th><th>Para</th><th>Resultado</th></tr>' +
+    D.alertas.map(a => '<tr><td>' + esc(a.fecha) + '</td><td>' + esc(a.tipo) + '<br><small style="color:var(--gris)">' + esc(a.titular) + ' · ' + esc(a.aviso) + '</small></td><td>' + esc(a.destinatario) +
+      '</td><td>' + (String(a.resultado).indexOf('OK') === 0 ? '<span class="badge b-VIGENTE">OK</span>' : '<span class="badge b-VENCIDO" title="' + esc(a.resultado) + '">ERROR</span><br><small>' + esc(a.resultado) + '</small>') + '</td></tr>').join('') + '</table>'
+    : '<div class="vacio">Aún no se han enviado avisos.</div>';
+}
+function mostrarSegunProveedor() {
+  const p = $('cfg_PROVEEDOR_WHATSAPP').value;
+  document.querySelectorAll('#formConfig [data-solo]').forEach(el => { const s = el.dataset.solo; el.style.display = !s || s === p ? '' : 'none'; });
+}
+function leerFormConfig() {
+  const datos = {};
+  CAMPOS_CONFIG.forEach(f => { const el = $('cfg_' + f[0]); if (el) datos[f[0]] = el.value; });
+  return datos;
+}
+async function guardarConfig() {
+  try { setDatos(await ejecutar('Guardando configuración…', 'guardarConfiguracion', leerFormConfig())); toast('✅ Configuración guardada'); } catch (e) { }
+}
+async function probar() {
+  try {
+    setDatos(await ejecutar('Guardando…', 'guardarConfiguracion', leerFormConfig()));
+    const r = await ejecutar('Enviando WhatsApp de prueba…', 'probarWhatsApp', {});
+    toast(r, r.indexOf('✅') !== 0);
+  } catch (e) { }
+}
+async function revisarAhora() {
+  try {
+    const r = await ejecutar('Revisando vencimientos y enviando avisos…', 'revisarVencimientos');
+    toast(r); cargar();
+  } catch (e) { }
+}
+
+// ---------- Modal ----------
+function abrirModal(titulo, html, ancho) {
+  $('modalTitulo').textContent = titulo; $('modalCuerpo').innerHTML = html;
+  $('modal').style.maxWidth = (ancho || 640) + 'px'; $('fondoModal').classList.add('abierto');
+}
+function cerrarModal() { $('fondoModal').classList.remove('abierto'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModal(); });
+
+cargar();
+</script>
+</body>
+</html>
