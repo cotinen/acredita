@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acredita Sur — Control de documentos</title>
+<meta name="description" content="Control de documentos para contratistas de la salmonicultura.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐟</text></svg>">
+<style>
+  /*
+   * PORTAL DE ACREDITA SUR
+   * Esta página solo "muestra" el panel de Google Apps Script.
+   * Los datos siguen guardándose en tu Google Sheet y tu Google Drive.
+   * Si algún día cambias la URL del panel, cámbiala aquí abajo en PANEL_URL.
+   */
+  :root{--mar:#0b4f6c;--mar2:#08394f;--salmon:#ef7d5e;--fondo:#f4f8fa}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--fondo);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  body{display:flex;flex-direction:column}
+  .barra{display:flex;align-items:center;gap:12px;padding:8px 16px;background:linear-gradient(135deg,var(--mar2),var(--mar));color:#fff;flex-wrap:wrap}
+  .barra b{font-size:17px;letter-spacing:.3px}
+  .barra b span{color:var(--salmon)}
+  .barra small{opacity:.8;font-size:12.5px}
+  .barra a{margin-left:auto;color:#fff;text-decoration:none;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.45);padding:6px 12px;border-radius:16px}
+  .barra a:hover{background:rgba(255,255,255,.12)}
+  .marco{position:relative;flex:1}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--fondo)}
+  .ayuda{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:420px;width:calc(100% - 32px);background:#fff;border:1px solid #d7e2e8;border-radius:14px;padding:22px;text-align:center;color:#1b2a33;box-shadow:0 12px 40px rgba(8,40,55,.12);z-index:2;display:none}
+  .ayuda.ver{display:block}
+  .ayuda h2{margin:0 0 8px;color:var(--mar);font-size:18px}
+  .ayuda p{margin:0 0 14px;font-size:14px;line-height:1.5;color:#46565f}
+  .ayuda a{display:inline-block;background:#b5452a;color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:9px}
+  .ayuda button{display:block;margin:10px auto 0;background:none;border:0;color:#46565f;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+  <div class="barra">
+    <b>Acredita <span>Sur</span></b>
+    <small>Control de documentos de contratistas · salmonicultura</small>
+    <a id="lnkCompleto" href="#" target="_blank" rel="noopener">↗ Abrir en pantalla completa</a>
+  </div>
+  <div class="marco">
+    <iframe id="panel" title="Panel Acredita Sur" allow="clipboard-write; fullscreen"></iframe>
+    <div class="ayuda" id="ayuda">
+      <h2>¿No ves el panel?</h2>
+      <p>Tu navegador puede bloquear el inicio de sesión de Google dentro de otra página, sobre todo si tienes varias cuentas de Google abiertas.</p>
+      <a id="lnkAyuda" href="#" target="_blank" rel="noopener">Abrir el panel en pantalla completa</a>
+      <button type="button" onclick="document.getElementById('ayuda').classList.remove('ver')">Ya lo veo, cerrar este aviso</button>
+    </div>
+  </div>
+<script>
+  // URL del panel publicado en Google Apps Script (Implementar → Aplicación web)
+  var PANEL_URL = 'https://script.google.com/macros/s/AKfycbyTryccVb1Cd2bN59s8Fa8RxX4vnsolxyRfGZjQJKiP_f2OY5RqdXh54yn9ZstrTvq4/exec';
+
+  document.getElementById('panel').src = PANEL_URL;
+  document.getElementById('lnkCompleto').href = PANEL_URL;
+  document.getElementById('lnkAyuda').href = PANEL_URL;
+  // Si después de 12 segundos el panel no cargó, se muestra la ayuda.
+  var cargado = false;
+  document.getElementById('panel').addEventListener('load', function () { cargado = true; });
+  setTimeout(function () { if (!cargado) document.getElementById('ayuda').classList.add('ver'); }, 12000);
+</script>
+</body>
+</html>

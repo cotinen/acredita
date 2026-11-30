@@ -1,0 +1,15 @@
+# ---------------------------------------------------------------
+#  Acredita Sur en Hostinger
+#  La página de inicio es portal.html, que muestra el panel de
+#  Google Apps Script. Los datos siguen en Google Sheets y Drive.
+# ---------------------------------------------------------------
+DirectoryIndex portal.html
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # El código de Apps Script y los archivos técnicos no se publican
+  RewriteRule \.(gs|json|md)$ - [F,NC,L]
+  RewriteRule ^index\.html$ - [F,NC,L]
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+</IfModule>

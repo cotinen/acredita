@@ -33,6 +33,8 @@ Las contratistas deben mantener al día los documentos de cada trabajador (exám
 | `Codigo.gs` | Motor del sistema: crea las hojas, guarda en Sheets, sube a Drive, envía los WhatsApp y arma las carpetas. |
 | `Index.html` | Panel web (pestañas Panel, Trabajadores, Documentos, Carpeta mandante, Empresas y mandantes, Configuración). |
 | `appsscript.json` | Configuración del proyecto Apps Script (zona horaria de Chile, panel web privado). |
+| `portal.html` | Página de inicio del sitio en Hostinger: muestra el panel de Google dentro de tu dominio. |
+| `.htaccess` | Configuración de Hostinger (página de inicio y archivos protegidos). |
 | `.clasp.json.ejemplo` | Solo si usas `clasp` para subir el código desde el computador (opcional). |
 
 ---
@@ -74,6 +76,19 @@ En el panel, pestaña **⚙️ Configuración**:
 | **CallMeBot** | Gratis, uso personal | ApiKey de cada número que recibe avisos |
 
 Luego presiona **Guardar** y **Enviar WhatsApp de prueba**.
+
+---
+
+## Publicar en Hostinger (portal)
+
+El sitio de Hostinger está conectado a este repositorio (rama `main`) y se actualiza solo con cada cambio.
+
+- `portal.html` es la página de inicio del sitio: muestra el panel de Google Apps Script dentro de tu dominio y tiene un botón **Abrir en pantalla completa**.
+- `.htaccess` define `portal.html` como inicio y bloquea la descarga de `Codigo.gs`, `Index.html`, `appsscript.json` y el README.
+- `Index.html` **no funciona abierto directamente en Hostinger** (da el error *google is not defined*): solo funciona dentro de Apps Script.
+- Si publicas el panel con otra URL, cámbiala en `portal.html`, en la línea `PANEL_URL`.
+
+Los datos **siguen guardándose en Google Sheets y Google Drive**; Hostinger solo muestra el panel.
 
 ---
 

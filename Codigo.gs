@@ -241,7 +241,9 @@ function menuActivarAviso() {
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('Acredita Sur — Control de documentos')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    // Permite mostrar el panel dentro de tu sitio en Hostinger (portal.html)
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 /** Entrega todos los datos que necesita el panel. */
